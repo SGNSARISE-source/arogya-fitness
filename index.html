@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Aarogya - Your personal AI health assistant with fitness quests, health advice, and symptom checking.">
+  <title>Aarogya — Personal Wellness Companion</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💚</text></svg>">
+</head>
+<body>
+
+<!-- Auth Overlay -->
+<div class="auth-overlay" id="authOverlay">
+  <div class="auth-card">
+    <div class="logo-big">💚</div>
+    <h2>Welcome to Aarogya</h2>
+    <p class="subtitle">Your personalized companion for healthy living and metric tracking.</p>
+    <form id="authForm">
+      <div class="form-group">
+        <label class="form-label" for="authName">Your Name</label>
+        <input class="form-input" type="text" id="authName" placeholder="Enter your name" required>
+        <div class="auth-error" id="nameError">Please enter your name</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="authEmail">Email Address</label>
+        <input class="form-input" type="email" id="authEmail" placeholder="you@example.com" required>
+        <div class="auth-error" id="emailError">Please enter a valid email</div>
+      </div>
+      <button type="submit" class="btn btn-primary sl-glow" style="width:100%; margin-top:8px;" id="authSubmitBtn">
+        Enter Aarogya
+      </button>
+    </form>
+    <div style="font-size: 0.75rem; color: var(--text-muted); text-align: center; margin-top: 16px;">
+      Created by <strong>B. Srinivas Geethanand Sai</strong>
+    </div>
+  </div>
+</div>
+
+<!-- App Container -->
+<div class="app-container" id="appContainer" style="display:none;">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon" style="background:linear-gradient(135deg, var(--sl-blue), var(--sl-purple));">💚</div>
+      <h1 style="background:linear-gradient(135deg, var(--sl-blue), var(--sl-purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Aarogya</h1>
+    </div>
+
+    <nav>
+      <div class="nav-section">
+        <div class="nav-label">Main</div>
+        <button class="nav-item active" data-page="dashboard" id="nav-dashboard">
+          <span class="nav-icon">🏠</span> Dashboard
+        </button>
+        <button class="nav-item" data-page="fitness" id="nav-fitness">
+          <span class="nav-icon">🗡️</span> Fitness Quests
+        </button>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Health & Support</div>
+        <button class="nav-item" data-page="chat" id="nav-chat">
+          <span class="nav-icon">💬</span> AI Chat
+        </button>
+        <button class="nav-item" data-page="profile" id="nav-profile">
+          <span class="nav-icon">👤</span> Health Profile
+        </button>
+        <button class="nav-item" data-page="symptoms" id="nav-symptoms">
+          <span class="nav-icon">🩺</span> Symptom Check
+        </button>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="user-avatar" id="userAvatar" style="background:linear-gradient(135deg, var(--sl-blue), var(--sl-purple));">U</div>
+        <div class="user-info">
+          <div class="user-name" id="sidebarUserName">User</div>
+          <div class="user-email" id="sidebarUserEmail">user@email.com</div>
+        </div>
+      </div>
+      <button class="btn btn-danger btn-sm mt-2" style="width:100%;" id="signOutBtn">Sign Out</button>
+      <div style="font-size: 0.7rem; color: var(--text-muted); text-align: center; margin-top: 8px; line-height: 1.2;">
+        Created by<br><strong>B. Srinivas Geethanand Sai</strong>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Mobile Nav -->
+  <nav class="mobile-nav" id="mobileNav">
+    <div class="mobile-nav-items">
+      <button class="mobile-nav-item active" data-page="dashboard"><span class="nav-icon">🏠</span>Home</button>
+      <button class="mobile-nav-item" data-page="fitness"><span class="nav-icon">🗡️</span>Quests</button>
+      <button class="mobile-nav-item" data-page="chat"><span class="nav-icon">💬</span>Chat</button>
+      <button class="mobile-nav-item" data-page="profile"><span class="nav-icon">👤</span>Profile</button>
+      <button class="mobile-nav-item" data-page="symptoms"><span class="nav-icon">🩺</span>Symptom Check</button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- ═══ DASHBOARD — Aarogya Dashboard ═══ -->
+    <section class="page active" id="page-dashboard">
+
+      <!-- Rank Card -->
+      <div class="sl-rank-card mb-3" id="dashRankCard"></div>
+
+      <!-- Stats Row -->
+      <div class="grid-3 mb-3" id="dashStats">
+        <div class="stat-card" style="border-left:3px solid var(--sl-blue);">
+          <div class="stat-icon">✅</div>
+          <div class="stat-value" id="statQuestsDone">0/6</div>
+          <div class="stat-label">Tasks Done</div>
+        </div>
+        <div class="stat-card" style="border-left:3px solid var(--accent-warm);">
+          <div class="stat-icon">🔥</div>
+          <div class="stat-value" id="statStreak">0</div>
+          <div class="stat-label">Daily Streak</div>
+        </div>
+
+        <div class="stat-card" style="border-left:3px solid var(--accent-sage);">
+          <div class="stat-icon">💚</div>
+          <div class="stat-value" id="statXP">0</div>
+          <div class="stat-label">Total XP</div>
+        </div>
+      </div>
+
+      <!-- Health Check and Symptom Check dashboard row -->
+      <div class="grid-2 mb-3">
+        <!-- Health Check Card -->
+        <div class="card" id="dashHealthCheckCard">
+          <h3 style="margin-bottom:12px; display:flex; align-items:center; gap:8px;">🏥 Health Check</h3>
+          <p class="text-muted mb-2" style="font-size:0.85rem;">Check your Body Mass Index (BMI) and health risk status based on your profile details.</p>
+          <div id="dashBMIResults" style="margin-bottom:12px;">
+            <p class="text-muted" style="font-size:0.85rem;">No profile data found. Please complete your profile to run a health check.</p>
+          </div>
+          <button class="btn btn-secondary mt-2" onclick="navigateTo('profile')" style="width:100%;">
+            👤 Update Health Profile
+          </button>
+        </div>
+
+        <!-- Symptom Check Card -->
+        <div class="card" id="dashSymptomCheckCard">
+          <h3 style="margin-bottom:12px; display:flex; align-items:center; gap:8px;">🩺 Symptom Check</h3>
+          <p class="text-muted mb-2" style="font-size:0.85rem;">Feeling unwell? Run a quick symptom assessment to check potential concerns.</p>
+          <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:8px; margin-bottom:12px;">
+            <button class="btn btn-sm btn-secondary" onclick="quickSymptomStart('head')" style="padding:6px; font-size:0.75rem; border:1px solid rgba(255,255,255,0.06);">🧠 Head</button>
+            <button class="btn btn-sm btn-secondary" onclick="quickSymptomStart('chest')" style="padding:6px; font-size:0.75rem; border:1px solid rgba(255,255,255,0.06);">🫁 Chest</button>
+            <button class="btn btn-sm btn-secondary" onclick="quickSymptomStart('abdomen')" style="padding:6px; font-size:0.75rem; border:1px solid rgba(255,255,255,0.06);">🤢 Abdomen</button>
+            <button class="btn btn-sm btn-secondary" onclick="quickSymptomStart('limbs')" style="padding:6px; font-size:0.75rem; border:1px solid rgba(255,255,255,0.06);">💪 Limbs</button>
+            <button class="btn btn-sm btn-secondary" onclick="quickSymptomStart('skin')" style="padding:6px; font-size:0.75rem; border:1px solid rgba(255,255,255,0.06);">🖐️ Skin</button>
+            <button class="btn btn-sm btn-secondary" onclick="quickSymptomStart('general')" style="padding:6px; font-size:0.75rem; border:1px solid rgba(255,255,255,0.06);">🌡️ General</button>
+          </div>
+          <button class="btn btn-primary sl-glow" onclick="navigateTo('symptoms')" style="width:100%;">
+            🩺 Launch Full Checker
+          </button>
+        </div>
+      </div>
+
+      <!-- Daily Quests Inline -->
+      <div class="sl-section-title">
+        <h3>🌱 Today's Wellness Tasks</h3>
+      </div>
+      <div id="dashQuestList" class="mb-3"></div>
+
+      <!-- Bottom Row: Quick Actions -->
+      <div class="grid-2">
+        <div class="card" style="display:flex;flex-direction:column;justify-content:center;">
+          <h3 style="margin-bottom:8px;">💡 Daily Vitality Tip</h3>
+          <p class="text-muted" style="font-size:0.9rem;line-height:1.5;">Staying hydrated throughout the day helps increase physical energy levels, aids digestion, and keeps your skin radiant. Make sure to complete your hydration quest today!</p>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:16px;">Quick Actions</h3>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <button class="btn btn-secondary" onclick="navigateTo('chat')">💬 Chat with AI Assistant</button>
+            <button class="btn btn-secondary" onclick="navigateTo('profile')">👤 Update Health Profile</button>
+            <button class="btn btn-secondary" onclick="navigateTo('symptoms')">🩺 Run Symptom Checker</button>
+            <button class="btn sl-glow" onclick="navigateTo('fitness')">🏃 View Weekly Training Plan</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Health Risks -->
+      <div class="mt-3" id="dashRisksSection">
+        <div class="sl-section-title">
+          <h3>🛡️ Personalized Health Insights</h3>
+        </div>
+        <div id="dashRisks"><p class="text-muted">Complete your health profile to see personalized risks.</p></div>
+      </div>
+
+      <!-- Creator Credits Footer -->
+      <footer style="text-align:center; padding:24px; color:var(--text-muted); font-size:0.85rem; border-top:1px solid rgba(255,255,255,0.06); margin-top:32px;">
+        Aarogya — Created by <strong>B. Srinivas Geethanand Sai</strong>
+      </footer>
+    </section>
+
+    <!-- ═══ Chat Page ═══ -->
+    <section class="page" id="page-chat">
+      <div class="chat-container">
+        <div class="chat-header">
+          <div class="bot-avatar" style="background:linear-gradient(135deg, var(--sl-blue), var(--sl-purple));">🤖</div>
+          <div>
+            <div style="font-weight:600;">VitalAI Assistant</div>
+            <div class="bot-status">● Online</div>
+          </div>
+        </div>
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="chat-input-area">
+          <input type="text" id="chatInput" placeholder="Ask me about your health..." autocomplete="off">
+          <button id="chatSendBtn" title="Send message" style="background:linear-gradient(135deg, var(--sl-blue), var(--sl-purple));">➤</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ Profile Page ═══ -->
+    <section class="page" id="page-profile">
+      <div class="page-header">
+        <h2>Health Profile</h2>
+        <p>Tell us about yourself to get personalized health advice</p>
+      </div>
+
+      <div class="steps-indicator" id="stepsIndicator">
+        <div class="step-dot active"></div>
+        <div class="step-dot"></div>
+        <div class="step-dot"></div>
+      </div>
+
+      <div class="card" style="max-width:640px;">
+        <!-- Step 1: Basic Info -->
+        <div class="profile-step active" id="profileStep1">
+          <h3 style="margin-bottom:20px;">Basic Information</h3>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="profileAge">Age</label>
+              <input class="form-input" type="number" id="profileAge" placeholder="e.g. 30" min="1" max="120">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="profileGender">Gender</label>
+              <select class="form-select" id="profileGender">
+                <option value="">Select</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="profileHeight">Height (cm)</label>
+              <input class="form-input" type="number" id="profileHeight" placeholder="e.g. 170" min="50" max="250">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="profileWeight">Weight (kg)</label>
+              <input class="form-input" type="number" id="profileWeight" placeholder="e.g. 70" min="20" max="300">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Activity Level</label>
+            <select class="form-select" id="profileActivity">
+              <option value="">Select</option>
+              <option value="sedentary">Sedentary (little exercise)</option>
+              <option value="light">Lightly Active (1-3 days/week)</option>
+              <option value="moderate">Moderately Active (3-5 days/week)</option>
+              <option value="very">Very Active (6-7 days/week)</option>
+            </select>
+          </div>
+          <button class="btn btn-primary mt-2" onclick="profileNextStep(2)">Continue →</button>
+        </div>
+
+        <!-- Step 2: Conditions -->
+        <div class="profile-step" id="profileStep2">
+          <h3 style="margin-bottom:20px;">Existing Conditions</h3>
+          <p class="text-muted mb-2" style="font-size:0.85rem;">Select any that apply to you</p>
+          <div class="checkbox-group" id="conditionsGroup">
+            <div class="checkbox-pill" data-value="diabetes">🩸 Diabetes</div>
+            <div class="checkbox-pill" data-value="hypertension">💓 Hypertension</div>
+            <div class="checkbox-pill" data-value="asthma">🫁 Asthma</div>
+            <div class="checkbox-pill" data-value="heart_disease">❤️ Heart Disease</div>
+            <div class="checkbox-pill" data-value="arthritis">🦴 Arthritis</div>
+            <div class="checkbox-pill" data-value="anxiety">🧠 Anxiety</div>
+            <div class="checkbox-pill" data-value="depression">😔 Depression</div>
+            <div class="checkbox-pill" data-value="thyroid">⚡ Thyroid Issues</div>
+            <div class="checkbox-pill" data-value="allergies">🤧 Allergies</div>
+            <div class="checkbox-pill" data-value="none">✅ None</div>
+          </div>
+          <div style="display:flex;gap:12px;margin-top:24px;">
+            <button class="btn btn-secondary" onclick="profileNextStep(1)">← Back</button>
+            <button class="btn btn-primary" onclick="profileNextStep(3)">Continue →</button>
+          </div>
+        </div>
+
+        <!-- Step 3: Diet & Results -->
+        <div class="profile-step" id="profileStep3">
+          <h3 style="margin-bottom:20px;">Lifestyle & Diet</h3>
+          <div class="form-group">
+            <label class="form-label">Diet Type</label>
+            <select class="form-select" id="profileDiet">
+              <option value="">Select</option>
+              <option value="omnivore">Omnivore</option>
+              <option value="vegetarian">Vegetarian</option>
+              <option value="vegan">Vegan</option>
+              <option value="keto">Keto / Low-Carb</option>
+              <option value="mediterranean">Mediterranean</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Smoking</label>
+            <select class="form-select" id="profileSmoking">
+              <option value="">Select</option>
+              <option value="never">Never</option>
+              <option value="former">Former Smoker</option>
+              <option value="current">Current Smoker</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Alcohol Consumption</label>
+            <select class="form-select" id="profileAlcohol">
+              <option value="">Select</option>
+              <option value="none">None</option>
+              <option value="occasional">Occasional</option>
+              <option value="moderate">Moderate</option>
+              <option value="heavy">Heavy</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:12px;margin-top:24px;">
+            <button class="btn btn-secondary" onclick="profileNextStep(2)">← Back</button>
+            <button class="btn btn-primary" onclick="saveProfile()">Save & Get Advice ✨</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results Section -->
+      <div id="profileResults" class="hidden mt-3" style="max-width:640px;">
+        <h3 style="margin-bottom:4px;">Your Health Assessment</h3>
+        <p class="text-muted mb-2" style="font-size:0.85rem;">Based on the information you provided</p>
+        <div id="bmiCard" class="card mb-2"></div>
+        <div id="riskCards"></div>
+      </div>
+    </section>
+
+    <!-- ═══ Symptoms Page ═══ -->
+    <section class="page" id="page-symptoms">
+      <div class="page-header">
+        <h2>Symptom Checker 🩺</h2>
+        <p>Select your symptoms and get guidance</p>
+      </div>
+
+      <div class="disclaimer-banner">
+        <span>⚠️</span>
+        <span>This tool provides general information only and is <strong>not a substitute for professional medical advice</strong>. Always consult a healthcare provider for diagnosis and treatment.</span>
+      </div>
+
+      <div class="card mb-3">
+        <h3 style="margin-bottom:16px;">1. Select Body Area</h3>
+        <div class="body-categories" id="bodyCategories">
+          <button class="body-cat-btn" data-cat="head"><div class="cat-icon">🧠</div>Head</button>
+          <button class="body-cat-btn" data-cat="chest"><div class="cat-icon">🫁</div>Chest</button>
+          <button class="body-cat-btn" data-cat="abdomen"><div class="cat-icon">🤢</div>Abdomen</button>
+          <button class="body-cat-btn" data-cat="limbs"><div class="cat-icon">💪</div>Limbs</button>
+          <button class="body-cat-btn" data-cat="skin"><div class="cat-icon">🖐️</div>Skin</button>
+          <button class="body-cat-btn" data-cat="general"><div class="cat-icon">🌡️</div>General</button>
+        </div>
+
+        <h3 style="margin-bottom:16px;">2. Select Symptoms</h3>
+        <div class="symptom-list" id="symptomList">
+          <p class="text-muted">Select a body area first</p>
+        </div>
+
+        <h3 style="margin-bottom:16px;">3. Severity</h3>
+        <div class="severity-selector" id="severitySelector">
+          <button class="severity-btn mild" data-sev="mild" onclick="setSeverity('mild')">😊 Mild</button>
+          <button class="severity-btn moderate" data-sev="moderate" onclick="setSeverity('moderate')">😐 Moderate</button>
+          <button class="severity-btn severe" data-sev="severe" onclick="setSeverity('severe')">😰 Severe</button>
+        </div>
+
+        <button class="btn btn-primary" id="checkSymptomsBtn" onclick="checkSymptoms()">Check Symptoms →</button>
+      </div>
+
+      <div id="symptomResults" class="hidden">
+        <h3 style="margin-bottom:16px;">Possible Conditions</h3>
+        <div id="symptomResultCards"></div>
+      </div>
+    </section>
+
+    <!-- ═══ Fitness Quests Page ═══ -->
+    <section class="page" id="page-fitness">
+      <div class="page-header">
+        <h2>🏋️ Fitness & Wellness System</h2>
+        <p>Complete daily physical milestones. Gain points. Improve daily vitality.</p>
+      </div>
+
+      <div class="sl-rank-card mb-3" id="rankCard"></div>
+
+      <div class="sl-section-title">
+        <h3>🌱 Daily Goals</h3>
+      </div>
+      <div id="questList" class="mb-3"></div>
+
+      <div class="sl-section-title">
+        <h3>📋 Weekly Wellness Routine</h3>
+      </div>
+      <div class="card mb-3">
+        <div class="sl-plan-header">
+          <div>
+            <div id="planTitle">Healthy Habits Plan</div>
+            <div id="planSubtitle">Gentle Cardio & Core focus</div>
+          </div>
+          <select class="form-select" id="planSelect" style="width:auto;">
+            <option value="beginner">🌱 Beginner Plan</option>
+            <option value="intermediate">🏃 Intermediate Plan</option>
+            <option value="advanced">🔥 Advanced Plan</option>
+          </select>
+        </div>
+        <div class="sl-plan-grid" id="planGrid"></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script src="js/auth.js"></script>
+<script src="js/profile.js"></script>
+<script src="js/chat.js"></script>
+<script src="js/symptoms.js"></script>
+<script src="js/fitness.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
